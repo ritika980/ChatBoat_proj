@@ -43,7 +43,7 @@ const getChatReply = async (message) => {
     console.log(`[Gemini] Preparing request for model: gemini-1.5-flash`);
 
     const response = await axios.post(
-      `https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash:generateContent?key=${apiKey}`,
+      `https://generativelanguage.googleapis.com/v1/models/gemini-1.5-flash:generateContent?key=${apiKey}`,
       {
         contents: [
           {
@@ -78,6 +78,10 @@ const getChatReply = async (message) => {
     const errData = error.response?.data;
 
     console.error('[Gemini] Error:', JSON.stringify(errData) || error.message);
+
+    if (status === 404) {
+      return "[Error 404] The Gemini model was not found at this endpoint. This usually happens if the API key is invalid or for a different project. Please get a NEW key at https://aistudio.google.com/ and update your .env file.";
+    }
 
     if (status === 400) {
       return "[Error] The request was invalid. Please try a different message.";
