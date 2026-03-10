@@ -20,6 +20,8 @@ app.use(cors({
     'http://localhost:3001',
     'http://localhost:3002',
     'http://localhost:3003',
+    'https://chatai-frontend-tkfx.vercel.app',
+    /\.vercel\.app$/, // Allows all Vercel preview/production links
   ],
   methods: ['GET', 'POST', 'OPTIONS'],
   allowedHeaders: ['Content-Type', 'Authorization'],
