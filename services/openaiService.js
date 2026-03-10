@@ -43,7 +43,7 @@ const getChatReply = async (message) => {
     console.log(`[Gemini] Preparing request for model: gemini-1.5-flash`);
 
     const response = await axios.post(
-      `https://generativelanguage.googleapis.com/v1/models/gemini-1.5-flash:generateContent?key=${apiKey}`,
+      `https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash:generateContent?key=${apiKey}`,
       {
         contents: [
           {
@@ -84,7 +84,10 @@ const getChatReply = async (message) => {
     }
 
     if (status === 401 || status === 403) {
-      return getSmartMockReply(message) + '\n\n[Warning] *Your Gemini API key is invalid or unauthorized. Please check `backend/.env`.*';
+      if (errData?.error?.message?.includes('leaked')) {
+        return "[Security Error] Your Gemini API key has been reported as leaked and disabled by Google. Please generate a NEW key at https://aistudio.google.com/ and update your .env file.";
+      }
+      return getSmartMockReply(message) + '\n\n[Warning] Your Gemini API key is invalid or unauthorized.';
     }
 
     if (status === 429) {
