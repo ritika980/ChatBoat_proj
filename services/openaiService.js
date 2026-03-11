@@ -32,7 +32,7 @@ const getSmartMockReply = (message) => {
 
 // ─── Main Gemini API Function ──────────────────────────────────────────────────
 const getChatReply = async (message) => {
-  const apiKey = process.env.GEMINI_API_KEY;
+  const apiKey = process.env.GEMINI_API_KEY || process.env.GOOGLE_API_KEY;
 
   if (!apiKey || apiKey.length < 20) {
     console.log('[Gemini] No valid API key detected — using smart mock responses.');
@@ -41,10 +41,10 @@ const getChatReply = async (message) => {
 
   // List of possible endpoints and models to try
   const configs = [
-    { version: 'v1beta', model: 'gemini-2.0-flash' },    // Try latest 2.0
-    { version: 'v1beta', model: 'gemini-1.5-flash' },  // Try original flash
-    { version: 'v1', model: 'gemini-1.5-flash' },      // Try stable v1
-    { version: 'v1beta', model: 'gemini-pro' },        // Try legacy pro
+    { version: 'v1beta', model: 'gemini-2.0-flash' },
+    { version: 'v1beta', model: 'gemini-1.5-flash' },
+    { version: 'v1', model: 'gemini-1.5-flash' },
+    { version: 'v1beta', model: 'gemini-pro' },
   ];
 
   let lastError = null;
@@ -52,9 +52,9 @@ const getChatReply = async (message) => {
   for (const config of configs) {
     try {
       console.log(`[Gemini] Attempting ${config.model} (${config.version})...`);
-      
+
       const url = `https://generativelanguage.googleapis.com/${config.version}/models/${config.model}:generateContent?key=${apiKey}`;
-      
+
       const response = await axios.post(url, {
         contents: [{ parts: [{ text: message }] }],
         generationConfig: {
@@ -75,14 +75,14 @@ const getChatReply = async (message) => {
       lastError = error;
       const status = error.response?.status;
       const data = error.response?.data;
-      
+
       console.error(`[Gemini] Error with ${config.model} (${config.version}): Status ${status}`);
-      
+
       // If the key is specifically reported as LEAKED or unauthorized, stop trying others
       if (status === 403 && JSON.stringify(data).includes('leaked')) {
         return "[Security Error] Your Google AI API key was reported as leaked and has been DISABLED for your protection. You must regenerate a NEW key at https://aistudio.google.com/ and update your .env file.";
       }
-      
+
       // Continue to next config if it's a 404 or other temporary error
       continue;
     }

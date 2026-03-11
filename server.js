@@ -64,7 +64,7 @@ app.post('/auth/sync', async (req, res) => {
 });
 
 app.get('/', (req, res) => {
-  const apiKey = process.env.GEMINI_API_KEY;
+  const apiKey = process.env.GEMINI_API_KEY || process.env.GOOGLE_API_KEY;
   const hasValidKey = apiKey && apiKey.length > 20;
   res.json({
     status: 'running',
@@ -88,7 +88,7 @@ app.use((err, req, res, next) => {
 
 // ─── Start ────────────────────────────────────────────────────────────────────
 app.listen(PORT, () => {
-  const apiKey = process.env.GEMINI_API_KEY;
+  const apiKey = process.env.GEMINI_API_KEY || process.env.GOOGLE_API_KEY;
   const hasValidKey = apiKey && apiKey.length > 20;
 
   console.log('');
