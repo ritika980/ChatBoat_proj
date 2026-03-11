@@ -41,9 +41,10 @@ const getChatReply = async (message) => {
 
   // List of possible endpoints and models to try
   const configs = [
-    { version: 'v1beta', model: 'gemini-1.5-flash' },
-    { version: 'v1', model: 'gemini-1.5-flash' },
-    { version: 'v1beta', model: 'gemini-pro' },
+    { version: 'v1beta', model: 'gemini-2.0-flash' },    // Try latest 2.0
+    { version: 'v1beta', model: 'gemini-1.5-flash' },  // Try original flash
+    { version: 'v1', model: 'gemini-1.5-flash' },      // Try stable v1
+    { version: 'v1beta', model: 'gemini-pro' },        // Try legacy pro
   ];
 
   let lastError = null;
@@ -92,7 +93,8 @@ const getChatReply = async (message) => {
   const errData = lastError?.response?.data;
 
   if (status === 404) {
-    return "[Error 404] The Gemini API endpoints are currently not responding to your key. This usually means the key is invalid or lacks the necessary permissions. Please try a NEW key from https://aistudio.google.com/";
+    console.error('[Gemini] All endpoints 404. Full response:', JSON.stringify(errData));
+    return "[Error 404] The Gemini API endpoints are currently not responding to your key. This usually means the key is invalid, for a different project, or has no permissions for Generative AI. Please try a NEW key from https://aistudio.google.com/";
   }
 
   if (status === 429) {
