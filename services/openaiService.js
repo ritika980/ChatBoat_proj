@@ -39,7 +39,6 @@ const getChatReply = async (message) => {
     return getSmartMockReply(message);
   }
 
-  // List of possible endpoints and models to try
   const configs = [
     { version: 'v1beta', model: 'gemini-2.0-flash' },
     { version: 'v1beta', model: 'gemini-1.5-flash' },
@@ -59,7 +58,7 @@ const getChatReply = async (message) => {
         contents: [{ parts: [{ text: message }] }],
         generationConfig: {
           temperature: 0.7,
-          maxOutputTokens: 1024,
+          maxOutputTokens: 2048,
         }
       }, {
         headers: { 'Content-Type': 'application/json' },
