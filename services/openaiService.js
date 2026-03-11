@@ -39,72 +39,67 @@ const getChatReply = async (message) => {
     return getSmartMockReply(message);
   }
 
-  try {
-    console.log(`[Gemini] Preparing request for model: gemini-1.5-flash`);
+  // List of possible endpoints and models to try
+  const configs = [
+    { version: 'v1beta', model: 'gemini-1.5-flash' },
+    { version: 'v1', model: 'gemini-1.5-flash' },
+    { version: 'v1beta', model: 'gemini-pro' },
+  ];
 
-    const response = await axios.post(
-      `https://generativelanguage.googleapis.com/v1/models/gemini-1.5-flash:generateContent?key=${apiKey}`,
-      {
-        contents: [
-          {
-            parts: [{ text: message }]
-          }
-        ],
+  let lastError = null;
+
+  for (const config of configs) {
+    try {
+      console.log(`[Gemini] Attempting ${config.model} (${config.version})...`);
+      
+      const url = `https://generativelanguage.googleapis.com/${config.version}/models/${config.model}:generateContent?key=${apiKey}`;
+      
+      const response = await axios.post(url, {
+        contents: [{ parts: [{ text: message }] }],
         generationConfig: {
           temperature: 0.7,
           maxOutputTokens: 1024,
         }
-      },
-      {
+      }, {
         headers: { 'Content-Type': 'application/json' },
-        timeout: 20000, // Reduced timeout to 20s
+        timeout: 15000,
+      });
+
+      const reply = response.data.candidates?.[0]?.content?.parts?.[0]?.text;
+      if (reply) {
+        console.log(`[Gemini] Success using ${config.model} (${config.version})`);
+        return reply.trim();
       }
-    );
-
-    console.log('[Gemini] Request completed.');
-
-    // Extracting text from Gemini response
-    const reply = response.data.candidates?.[0]?.content?.parts?.[0]?.text;
-
-    if (!reply) {
-      console.error('[Gemini] Empty response format:', JSON.stringify(response.data));
-      return "I received an empty response from Gemini. Please try again.";
-    }
-
-    console.log('[Gemini] Successfully retrieved reply.');
-    return reply.trim();
-  } catch (error) {
-    const status = error.response?.status;
-    const errData = error.response?.data;
-
-    console.error('[Gemini] Error:', JSON.stringify(errData) || error.message);
-
-    if (status === 404) {
-      return "[Error 404] The Gemini model was not found at this endpoint. This usually happens if the API key is invalid or for a different project. Please get a NEW key at https://aistudio.google.com/ and update your .env file.";
-    }
-
-    if (status === 400) {
-      return "[Error] The request was invalid. Please try a different message.";
-    }
-
-    if (status === 401 || status === 403) {
-      if (errData?.error?.message?.includes('leaked')) {
-        return "[Security Error] Your Gemini API key has been reported as leaked and disabled by Google. Please generate a NEW key at https://aistudio.google.com/ and update your .env file.";
+    } catch (error) {
+      lastError = error;
+      const status = error.response?.status;
+      const data = error.response?.data;
+      
+      console.error(`[Gemini] Error with ${config.model} (${config.version}): Status ${status}`);
+      
+      // If the key is specifically reported as LEAKED or unauthorized, stop trying others
+      if (status === 403 && JSON.stringify(data).includes('leaked')) {
+        return "[Security Error] Your Google AI API key was reported as leaked and has been DISABLED for your protection. You must regenerate a NEW key at https://aistudio.google.com/ and update your .env file.";
       }
-      return getSmartMockReply(message) + '\n\n[Warning] Your Gemini API key is invalid or unauthorized.';
+      
+      // Continue to next config if it's a 404 or other temporary error
+      continue;
     }
-
-    if (status === 429) {
-      return "[Wait] Rate limit exceeded for Gemini API. Please try again in a moment.";
-    }
-
-    if (status >= 500) {
-      return "[System Error] Gemini AI is experiencing temporary issues. Please try again later.";
-    }
-
-    // Generic fallback
-    return getSmartMockReply(message) + `\n\n[Note] *Gemini request failed (${error.message}). Running in offline mode.*`;
   }
+
+  // If we reach here, all attempts failed
+  const status = lastError?.response?.status;
+  const errData = lastError?.response?.data;
+
+  if (status === 404) {
+    return "[Error 404] The Gemini API endpoints are currently not responding to your key. This usually means the key is invalid or lacks the necessary permissions. Please try a NEW key from https://aistudio.google.com/";
+  }
+
+  if (status === 429) {
+    return "[Wait] Rate limit exceeded. Please wait a moment.";
+  }
+
+  return getSmartMockReply(message) + `\n\n[Note] Gemini request failed (${lastError?.message}). Check your .env key.`;
 };
 
 module.exports = { getChatReply };
