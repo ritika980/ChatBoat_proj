@@ -97,7 +97,7 @@ app.listen(PORT, () => {
   console.log('═══════════════════════════════════════════');
   console.log(`[SUCCESS] Server running on   : http://localhost:${PORT}`);
   console.log(`[API] Chat endpoint       : http://localhost:${PORT}/chat`);
-  console.log(`[KEY] Gemini API Key      : ${hasValidKey ? 'Detected — using Gemini 1.5 Flash' : 'Not found — using offline mode'}`);
+  console.log(`[KEY] Gemini API Key      : ${hasValidKey ? 'Detected — using Gemini 2.5 Flash' : 'Not found — using offline mode'}`);
   console.log('═══════════════════════════════════════════');
   console.log('');
 

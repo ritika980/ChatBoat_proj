@@ -40,10 +40,9 @@ const getChatReply = async (message) => {
   }
 
   const configs = [
-    { version: 'v1beta', model: 'gemini-2.0-flash' },
-    { version: 'v1beta', model: 'gemini-1.5-flash' },
-    { version: 'v1', model: 'gemini-1.5-flash' },
-    { version: 'v1beta', model: 'gemini-pro' },
+    { version: 'v1beta', model: 'gemini-2.5-flash' },  // Latest Stable
+    { version: 'v1beta', model: 'gemini-2.0-flash' },  // Fallback
+    { version: 'v1beta', model: 'gemini-pro' },        // Legacy Pro
   ];
 
   let lastError = null;
@@ -58,7 +57,7 @@ const getChatReply = async (message) => {
         contents: [{ parts: [{ text: message }] }],
         generationConfig: {
           temperature: 0.7,
-          maxOutputTokens: 2048,
+          maxOutputTokens: 4096,
         }
       }, {
         headers: { 'Content-Type': 'application/json' },
