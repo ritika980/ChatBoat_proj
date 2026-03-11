@@ -40,9 +40,9 @@ const getChatReply = async (message) => {
   }
 
   const configs = [
-    { version: 'v1beta', model: 'gemini-2.0-flash' },  // Fast & Stable
-    { version: 'v1beta', model: 'gemini-2.5-flash' },  // Latest (includes thinking)
-    { version: 'v1beta', model: 'gemini-pro' },        // Legacy Pro
+    { version: 'v1beta', model: 'gemini-1.5-flash' }, // 🚀 FASTEST
+    { version: 'v1beta', model: 'gemini-2.0-flash' }, // Stable
+    { version: 'v1beta', model: 'gemini-2.5-flash' }, // Thinking (Slow)
   ];
 
   let lastError = null;
