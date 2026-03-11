@@ -44,6 +44,12 @@ app.post('/auth/sync', async (req, res) => {
       return res.status(400).json({ error: 'UID and Email are required' });
     }
 
+    // If MongoDB is disconnected, just skip sync and return success
+    if (User.db.readyState !== 1) {
+      console.log('[WARN] MongoDB not connected. Skipping user sync for:', email);
+      return res.json({ message: 'User sync skipped (Offline Mode)', user: { email, displayName, photoURL, firebaseUid: uid } });
+    }
+
     // Find user or create/update
     const user = await User.findOneAndUpdate(
       { firebaseUid: uid },
