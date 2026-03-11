@@ -5,14 +5,18 @@ const handleChatMessage = async (req, res) => {
     const { message } = req.body;
 
     if (!message) {
-      return res.status(400).json({ error: 'Message is required' });
+      return res.status(400).json({ error: "Message is required" });
     }
 
     const reply = await openaiService.getChatReply(message);
+
     res.json({ reply });
+
   } catch (error) {
-    console.error('Error in chat controller:', error.message);
-    res.status(500).json({ error: 'Failed to process chat message' });
+    console.error("Error in chat controller:", error);
+    res.status(500).json({
+      error: "Failed to process chat message"
+    });
   }
 };
 
